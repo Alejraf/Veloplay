@@ -9,7 +9,7 @@ const io = new Server(server, {
   cors: { origin: '*' }
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 
 // Ruta de salud para servicios de monitoreo (como UptimeRobot)
 app.get('/health', (req, res) => {
