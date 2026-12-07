@@ -1,0 +1,16 @@
+{
+  "name": "VeloPlay Live",
+  "short_name": "VeloPlay",
+  "description": "Plataforma de streaming de juegos en vivo desde el celular",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

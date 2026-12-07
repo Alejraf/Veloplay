@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloPlay — Juegos en Vivo</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="theme-color" content="#4F46E5" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <div class="brand" id="btnHome">
+      <img src="/icon.svg" alt="VeloPlay" width="28" height="28" />
+      <span>VeloPlay</span>
+      <span class="brand-dot"></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnProfile">👤 <span id="navUsername">Jugador</span></button>
+      <button class="btn btn-primary" id="btnOpenGoLive">📡 Transmitir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA 1: DIRECTORIO EN VIVO -->
+    <section id="viewHome">
+      <div class="categories" id="categoryBar">
+        <button class="cat-pill active" data-cat="Todos">Todos</button>
+        <button class="cat-pill" data-cat="Free Fire">Free Fire</button>
+        <button class="cat-pill" data-cat="COD Mobile">COD Mobile</button>
+        <button class="cat-pill" data-cat="Minecraft">Minecraft</button>
+        <button class="cat-pill" data-cat="Roblox">Roblox</button>
+        <button class="cat-pill" data-cat="Charlando">Charlando</button>
+      </div>
+
+      <div class="section-header">
+        <h2>Canales en vivo ahora</h2>
+        <button class="btn btn-outline" id="btnRefresh" style="padding: 6px 12px; font-size: 0.8rem;">Actualizar</button>
+      </div>
+
+      <div id="streamsGrid" class="streams-grid"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <h3>Nadie está transmitiendo todavía</h3>
+        <p>Sé el primero en abrir directo desde tu celular o PC y comparte el enlace con tus amigos.</p>
+        <button class="btn btn-primary" id="btnEmptyGoLive">Iniciar mi transmisión</button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: SALA EN VIVO (VER O TRANSMITIR) -->
+    <section id="viewRoom" class="hidden">
+      <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-ghost" id="btnLeaveRoom">← Volver al inicio</button>
+        <span class="badge-live" style="position: static;" id="roomViewerBadge">● EN VIVO · 0 viendo</span>
+      </div>
+
+      <div class="watch-layout">
+        <!-- Columna de Video -->
+        <div>
+          <div class="player-wrapper" id="playerWrapper">
+            <video id="videoPlayer" autoplay playsinline controls></video>
+            <iframe id="externalPlayer" class="hidden" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            <div class="floating-reactions" id="floatingReactions"></div>
+          </div>
+
+          <!-- Controles exclusivos del Streamer -->
+          <div id="streamerControls" class="controls-bar hidden">
+            <button class="btn btn-outline" id="btnToggleMic">🎙️ Silenciar Mic</button>
+            <button class="btn btn-outline" id="btnFlipCam">🔄 Cambiar Cámara</button>
+            <button class="btn btn-live" id="btnStopStream">⏹️ Finalizar Directo</button>
+          </div>
+
+          <div class="stream-details-bar">
+            <div>
+              <h2 id="roomTitle" style="font-size: 1.15rem;">Título del directo</h2>
+              <p id="roomMeta" style="font-size: 0.88rem; color: var(--text-muted);">Streamer · Categoría</p>
+            </div>
+            <button class="btn btn-outline" id="btnShareLink">🔗 Copiar enlace</button>
+          </div>
+
+          <!-- Barra de reacciones -->
+          <div class="reaction-bar">
+            <button class="react-btn" data-emoji="🔥">🔥</button>
+            <button class="react-btn" data-emoji="❤️">❤️</button>
+            <button class="react-btn" data-emoji="⚡">⚡</button>
+            <button class="react-btn" data-emoji="💎">💎</button>
+            <button class="react-btn" data-emoji="🎮">🎮</button>
+          </div>
+        </div>
+
+        <!-- Columna de Chat -->
+        <aside class="chat-panel">
+          <div class="chat-header">
+            <span>Chat en vivo</span>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-form" id="chatForm">
+            <input type="text" id="chatInput" class="input" placeholder="Escribe un mensaje..." maxlength="300" autocomplete="off" />
+            <button type="submit" class="btn btn-primary" style="border-radius: 10px; padding: 0 14px;">Enviar</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: INICIAR TRANSMISIÓN -->
+  <div id="modalGoLive" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Configurar tu transmisión</h3>
+
+      <div class="field">
+        <label>Título del directo</label>
+        <input type="text" id="inputTitle" class="input" placeholder="Ej: Subiendo a Heroico en Free Fire" maxlength="80" />
+      </div>
+
+      <div class="field">
+        <label>Juego / Categoría</label>
+        <select id="inputCategory" class="input">
+          <option value="Free Fire">Free Fire</option>
+          <option value="COD Mobile">COD Mobile</option>
+          <option value="Minecraft">Minecraft</option>
+          <option value="Roblox">Roblox</option>
+          <option value="Juegos Móviles">Otros Juegos Móviles</option>
+          <option value="Charlando">Charlando / IRL</option>
+        </select>
+      </div>
+
+      <label style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Modo de captura</label>
+      <div class="mode-selector">
+        <button type="button" class="mode-btn active" data-mode="screen">🎮 Pantalla / Juego</button>
+        <button type="button" class="mode-btn" data-mode="camera">📱 Cámara</button>
+        <button type="button" class="mode-btn" data-mode="external">🔗 Stream Externo</button>
+      </div>
+
+      <div id="modeInfoScreen" class="info-box">
+        Captura la pantalla de tu juego directamente. Nota: En navegadores móviles como Chrome Android, el navegador restringe capturar otras apps; funciona en PC o dentro del APK nativo de Android.
+      </div>
+
+      <div id="modeInfoCamera" class="info-box hidden">
+        Transmite en vivo usando la cámara y el micrófono de tu celular (compatible con cualquier navegador).
+      </div>
+
+      <div id="modeInfoExternal" class="hidden">
+        <div class="info-box">
+          Ideal para transmitir juegos desde el celular hoy mismo usando PRISM Live, Glip o YouTube/Twitch/HLS: pega el enlace embebible del reproductor.
+        </div>
+        <div class="field">
+          <label>URL embebible (iframe / reproductor)</label>
+          <input type="url" id="inputExternalUrl" class="input" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div id="goLiveError" style="color: var(--live); font-size: 0.84rem; margin-bottom: 8px;" class="hidden"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelGoLive">Cancelar</button>
+        <button type="button" class="btn btn-live" id="btnStartLive">Comenzar en vivo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOMBRE DE USUARIO -->
+  <div id="modalProfile" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Tu nombre en VeloPlay</h3>
+      <div class="field">
+        <label>Nombre visible en el chat y directos</label>
+        <input type="text" id="inputUsername" class="input" maxlength="25" placeholder="Tu apodo gamer" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelProfile">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveProfile">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
